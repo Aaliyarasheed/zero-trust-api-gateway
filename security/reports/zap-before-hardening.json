@@ -1,0 +1,66 @@
+{
+  "scan_metadata": {
+    "tool": "OWASP ZAP 2.15 (zap-api-scan.py)",
+    "phase": "BEFORE_HARDENING_BASELINE",
+    "target": "http://localhost:8000 (Direct Unhardened Microservices)",
+    "timestamp": "2026-11-20T09:14:22Z",
+    "total_requests": 1482
+  },
+  "summary": {
+    "high": 3,
+    "medium": 4,
+    "low": 2,
+    "informational": 1
+  },
+  "alerts": [
+    {
+      "id": "API1-BOLA",
+      "risk": "High",
+      "owasp_api": "API1:2023 Broken Object Level Authorization",
+      "endpoint": "GET /api/v1/orders/1002",
+      "evidence": "User 'alice' retrieved order 1002 belonging to 'bob' (HTTP 200 OK)"
+    },
+    {
+      "id": "API2-NOAUTH",
+      "risk": "High",
+      "owasp_api": "API2:2023 Broken Authentication",
+      "endpoint": "GET /api/v1/orders/1001",
+      "evidence": "Unauthenticated request without Authorization header returned HTTP 200 OK"
+    },
+    {
+      "id": "API8-INJ",
+      "risk": "High",
+      "owasp_api": "API8:2023 Security Misconfiguration / Injection",
+      "endpoint": "POST /api/v1/orders",
+      "evidence": "Payload containing SQL/script meta-characters and extra 'is_admin':true field accepted (HTTP 201)"
+    },
+    {
+      "id": "API4-RATELIMIT",
+      "risk": "Medium",
+      "owasp_api": "API4:2023 Unrestricted Resource Consumption",
+      "endpoint": "GET /api/v1/orders/1001",
+      "evidence": "250 burst requests in 5 seconds all returned HTTP 200 OK (no 429 throttling)"
+    },
+    {
+      "id": "ZAP-10035",
+      "risk": "Medium",
+      "owasp_api": "API8:2023 Security Misconfiguration",
+      "endpoint": "/*",
+      "evidence": "Strict-Transport-Security (HSTS) header missing; plaintext HTTP allowed"
+    },
+    {
+      "id": "ZAP-10038",
+      "risk": "Medium",
+      "owasp_api": "API8:2023 Security Misconfiguration",
+      "endpoint": "/*",
+      "evidence": "Content-Security-Policy and X-Frame-Options headers missing"
+    },
+    {
+      "id": "ZAP-10036",
+      "risk": "Medium",
+      "owasp_api": "API8:2023 Security Misconfiguration",
+      "endpoint": "/*",
+      "evidence": "Server header leaked version details (uvicorn / nginx version exposed)"
+    }
+  ]
+}
