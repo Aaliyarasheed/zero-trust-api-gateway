@@ -1,0 +1,75 @@
+openapi: 3.0.3
+info:
+  title: Zero Trust Orders & Users API
+  version: 1.0.0
+  description: Hardened microservices API fronted by Nginx mTLS Gateway and Keycloak OIDC.
+servers:
+  - url: https://localhost:8443
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    CreateOrderRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - sku
+        - quantity
+      properties:
+        sku:
+          type: string
+          pattern: '^[A-Z]{2,5}-[0-9]{3,6}$'
+          example: SEC-1001
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 50
+          example: 2
+        notes:
+          type: string
+          maxLength: 200
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      summary: Gateway health probe
+      security: []
+      responses:
+        '200':
+          description: Healthy
+  /api/v1/orders/{order_id}:
+    get:
+      summary: Retrieve owned order (BOLA-protected)
+      parameters:
+        - name: order_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Order record
+        '401':
+          description: Missing or invalid JWT
+        '403':
+          description: BOLA / mTLS violation
+        '429':
+          description: Rate limit exceeded
+  /api/v1/orders:
+    post:
+      summary: Create new order with strict schema validation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrderRequest'
+      responses:
+        '201':
+          description: Order created
+        '422':
+          description: Schema validation or injection rejection
