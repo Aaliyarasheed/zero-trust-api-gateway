@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+certs/
+*.key
+*.crt
+*.srl
+.env
+.DS_Store
+Thumbs.db
