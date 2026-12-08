@@ -1,0 +1,76 @@
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    container_name: zt-keycloak
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-ChangeMeLabOnly!2026}
+      KC_HEALTH_ENABLED: "true"
+    volumes:
+      - ./keycloak/realm-zero-trust.json:/opt/keycloak/data/import/realm-zero-trust.json:ro
+    ports:
+      - "8080:8080"
+    networks:
+      - zt_internal
+
+  users-api:
+    build: ./services/users-api
+    container_name: zt-users-api
+    environment:
+      JWT_ISSUER: http://keycloak:8080/realms/zero-trust
+      JWT_AUDIENCE: zt-api-gateway
+      JWT_SHARED_SECRET: ${JWT_SHARED_SECRET:-lab-demo-signing-secret-rotate-in-prod}
+      REQUIRE_MTLS_HEADER: "true"
+    volumes:
+      - ./certs:/certs:ro
+    expose:
+      - "8443"
+    networks:
+      - zt_internal
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+
+  orders-api:
+    build: ./services/orders-api
+    container_name: zt-orders-api
+    environment:
+      JWT_ISSUER: http://keycloak:8080/realms/zero-trust
+      JWT_AUDIENCE: zt-api-gateway
+      JWT_SHARED_SECRET: ${JWT_SHARED_SECRET:-lab-demo-signing-secret-rotate-in-prod}
+      REQUIRE_MTLS_HEADER: "true"
+    volumes:
+      - ./certs:/certs:ro
+    expose:
+      - "8443"
+    networks:
+      - zt_internal
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+
+  api-gateway:
+    image: nginx:1.27-alpine
+    container_name: zt-api-gateway
+    depends_on:
+      - users-api
+      - orders-api
+      - keycloak
+    volumes:
+      - ./gateway/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./certs:/etc/nginx/certs:ro
+    ports:
+      - "8443:8443"
+    networks:
+      - zt_edge
+      - zt_internal
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  zt_edge:
+    driver: bridge
+  zt_internal:
+    driver: bridge
+    internal: true
