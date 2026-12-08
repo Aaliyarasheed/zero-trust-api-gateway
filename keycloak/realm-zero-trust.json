@@ -1,0 +1,73 @@
+{
+  "realm": "zero-trust",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "bruteForceProtected": true,
+  "failureFactor": 5,
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 900,
+  "ssoSessionMaxLifespan": 3600,
+  "roles": {
+    "realm": [
+      {
+        "name": "customer",
+        "description": "Standard authenticated API consumer restricted to own resources"
+      },
+      {
+        "name": "admin",
+        "description": "Privileged auditor role with cross-tenant read permissions"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "zt-api-gateway",
+      "name": "Zero Trust API Gateway Client",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "change-me-in-production-oidc-secret",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": true,
+      "attributes": {
+        "access.token.lifespan": "300",
+        "use.refresh.tokens": "true",
+        "pkce.code.challenge.method": "S256"
+      }
+    }
+  ],
+  "users": [
+    {
+      "username": "alice",
+      "enabled": true,
+      "email": "alice@zerotrust.local",
+      "firstName": "Alice",
+      "lastName": "Analyst",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "AliceLabPass!2026",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["customer"]
+    },
+    {
+      "username": "bob",
+      "enabled": true,
+      "email": "bob@zerotrust.local",
+      "firstName": "Bob",
+      "lastName": "Buyer",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "BobLabPass!2026",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["customer"]
+    }
+  ]
+}
